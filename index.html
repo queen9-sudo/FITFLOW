@@ -1,1 +1,136 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FITFLOW</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:22px;
+ background:#080914;color:white;
+ font-family:Arial,sans-serif;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:#bd45ff}
+.sub{color:#9293aa;font-size:12px;margin-top:6px}
+h2{font-size:20px;margin-top:30px}
+.hero{
+ margin-top:25px;padding:23px;border-radius:22px;
+ background:linear-gradient(135deg,#28104d,#101c3e);
+ border:1px solid #9c4cff;
+ box-shadow:0 0 22px #8e32ff55;
+}
+.hero small{color:#c9a4ff}
+.hero h1{font-size:35px;margin:12px 0}
+.hero p{color:#c6c5dc;font-size:13px}
+.stats{display:flex;gap:10px;margin-top:18px}
+.stat{
+ flex:1;padding:14px 8px;border-radius:15px;
+ background:#15172a;border:1px solid #292b49;
+ text-align:center;
+}
+.stat strong{display:block;font-size:22px;color:#44eaff}
+.stat small{font-size:10px;color:#aaa}
+.habits{display:grid;gap:11px}
+.habit{
+ display:flex;align-items:center;gap:13px;
+ padding:15px;border-radius:15px;
+ background:#141629;border:1px solid #292c48;
+}
+.habit input{width:22px;height:22px;accent-color:#d33cff}
+.habit span{flex:1;font-size:14px}
+.habit.done{border-color:#a33cff;background:#211638}
+.habit.done span{text-decoration:line-through;color:#aaa}
+.month{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:6px;margin-top:15px
+}
+.day{
+ aspect-ratio:1;border-radius:5px;
+ background:#202238;border:1px solid #30334e;
+}
+.day.active{background:#a52cff;box-shadow:0 0 9px #b33cff}
+.day.today{outline:2px solid #38eaff}
+.legend{font-size:11px;color:#aaa;margin-top:10px}
+button{
+ border:0;border-radius:12px;padding:13px 17px;
+ color:white;background:linear-gradient(135deg,#a72dff,#ed38a7);
+ font-weight:bold;
+}
+footer{text-align:center;color:#74758e;font-size:11px;margin:35px 0 15px}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="logo">FIT<span>FLOW</span></div>
+  <div class="sub">BUILD YOUR STRONGER SELF.</div>
+ </div>
+ <div>⚡</div>
+</header>
+
+<section class="hero">
+ <small>YOUR DAILY MISSION</small>
+ <h1>MAKE IT<br>HAPPEN.</h1>
+ <p>Small habits. Massive transformation.</p>
+ <div class="stats">
+  <div class="stat"><strong id="done">0</strong><small>COMPLETED</small></div>
+  <div class="stat"><strong id="percent">0%</strong><small>PROGRESS</small></div>
+  <div class="stat"><strong id="streak">0</strong><small>STREAK 🔥</small></div>
+ </div>
+</section>
+
+<h2>⚡ Today's habits</h2>
+<div class="habits" id="habits">
+ <label class="habit"><input type="checkbox"><span>🏋️ Strength training</span></label>
+ <label class="habit"><input type="checkbox"><span>🚶 10,000 steps</span></label>
+ <label class="habit"><input type="checkbox"><span>💧 Drink enough water</span></label>
+ <label class="habit"><input type="checkbox"><span>🥗 Healthy nutrition</span></label>
+ <label class="habit"><input type="checkbox"><span>🥚 Meet protein goal</span></label>
+ <label class="habit"><input type="checkbox"><span>🧘 Stretching</span></label>
+ <label class="habit"><input type="checkbox"><span>😴 7–9 hours sleep</span></label>
+</div>
+
+<h2>📅 Monthly consistency</h2>
+<div class="sub" id="month"></div>
+<div class="month" id="calendar"></div>
+<div class="legend">🟪 Completed day · Dark = not completed</div>
+
+<footer>FITFLOW · DISCIPLINE OVER MOTIVATION</footer>
+
+<script>
+const checks=[...document.querySelectorAll('.habit input')];
+const key='fitflow-'+new Date().toDateString();
+const saved=JSON.parse(localStorage.getItem(key)||'[]');
+checks.forEach((c,i)=>{
+ c.checked=!!saved[i];
+ c.addEventListener('change',update);
+});
+function update(){
+ const values=checks.map(c=>c.checked);
+ localStorage.setItem(key,JSON.stringify(values));
+ checks.forEach(c=>c.parentElement.classList.toggle('done',c.checked));
+ const n=values.filter(Boolean).length;
+ document.getElementById('done').textContent=n;
+ document.getElementById('percent').textContent=Math.round(n/checks.length*100)+'%';
+ document.getElementById('streak').textContent=n===checks.length?'1':'0';
+}
+update();
+const now=new Date();
+const year=now.getFullYear(),month=now.getMonth();
+const days=new Date(year,month+1,0).getDate();
+document.getElementById('month').textContent=
+ now.toLocaleString('en',{month:'long',year:'numeric'});
+const grid=document.getElementById('calendar');
+for(let i=1;i<=days;i++){
+ const d=document.createElement('div');
+ d.className='day'+(i===now.getDate()?' today':'');
+ d.title='Day '+i;
+ grid.appendChild(d);
+}
+</script>
+</body>
+</html>
+
